@@ -7,6 +7,8 @@
 - 手机 / 电脑都能开，数据只存在本机浏览器里
 - 53 项核心逻辑单测 + 37 项浏览器端到端测试全部通过
 
+**在线地址（已部署）：<https://slf499.github.io/yibiji/>** · 源码：<https://github.com/SLF499/yibiji>
+
 ---
 
 ## 1. 为什么做这个
@@ -117,6 +119,10 @@
 | GitHub Pages | 新建仓库 → 上传 `week6` 里的文件 → Settings → Pages → main / (root) | `https://用户名.github.io/仓库名/` |
 
 部署后手机访问 HTTPS 地址；首次打开会自动缓存，之后断网也能打开。
+
+**本次已经部署好：<https://slf499.github.io/yibiji/>**，手机扫码直接打开：
+
+<img src="screenshots/deploy-qr.png" width="220" alt="扫码打开记一笔">
 
 **方式 C：添加到主屏幕（像 App 一样）**
 
