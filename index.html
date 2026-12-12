@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#06080c">
+<title>记一笔 · 一句话记账</title>
+<meta name="description" content="记一笔：输入「午饭18，打车24」就能记账的本地小工具。离线可用，数据只存在你的浏览器里。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b1016'/%3E%3Cpath d='M20 44c0-12 8-24 24-24' stroke='%235eead4' stroke-width='5' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='20' cy='44' r='5' fill='%235eead4'/%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="记一笔">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="ambient" aria-hidden="true"></div>
+
+<div class="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 19c0-8 5-14 14-14"/><circle cx="5" cy="19" r="2.4" fill="currentColor" stroke="none"/></svg>
+      </span>
+      <span class="brand-name">记一笔</span>
+    </div>
+    <span class="privacy" title="数据只保存在本机浏览器中，不联网、不上传">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="10" width="16" height="10" rx="2.6"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+      仅存本机
+    </span>
+  </header>
+
+  <!-- ==================== 首页 ==================== -->
+  <main class="view is-active" id="view-home">
+    <header class="hello">
+      <h1 id="greet">晚上好</h1>
+      <p id="helloSub">12月12日 周六 · 本月已过 12 天</p>
+    </header>
+
+    <section class="card hero" aria-labelledby="heroLabel">
+      <div class="hero-top">
+        <span class="eyebrow" id="heroLabel">本月支出</span>
+        <span class="hero-badge"><span id="heroMonth">12 月</span> · <span id="heroCount">0 笔</span></span>
+      </div>
+      <div class="amount" id="heroExpense">¥0.00</div>
+      <div class="hero-meta">
+        <span>收入 <b id="heroIncome">¥0.00</b></span>
+        <i class="sep" aria-hidden="true"></i>
+        <span>结余 <b id="heroBalance">¥0.00</b></span>
+      </div>
+      <div class="budget" id="budgetBox">
+        <div class="budget-line">
+          <span id="budgetLeft">还没有设置预算</span>
+          <span id="budgetPct" class="budget-pct">—</span>
+        </div>
+        <div class="track"><i id="budgetBar" style="width:0%"></i></div>
+      </div>
+    </section>
+
+    <form class="card composer" id="composer" autocomplete="off" novalidate>
+      <div class="composer-row">
+        <input id="entry" type="text" placeholder="午饭 18，打车 24" aria-label="用一句话记账，支持多笔" enterkeyhint="done" maxlength="120">
+        <button type="submit" class="send" id="send" aria-label="记下这笔">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="m6 11 6-6 6 6"/></svg>
+        </button>
+      </div>
+      <div class="preview" id="preview" aria-live="polite"></div>
+      <div class="composer-hint" id="composerHint">支持「昨天」「12月3日」「#学习」；逗号分隔可一次记多笔</div>
+    </form>
+
+    <div class="section-head">
+      <h2>今天</h2>
+      <span id="todaySum" class="muted"></span>
+    </div>
+    <div id="todayList"></div>
+
+    <div class="section-head">
+      <h2>本月分类</h2>
+      <button class="link-btn" data-tab="stats">看统计 →</button>
+    </div>
+    <div id="homeCats" class="home-cats"></div>
+  </main>
+
+  <!-- ==================== 明细 ==================== -->
+  <main class="view" id="view-list">
+    <div class="monthbar">
+      <button class="icon-btn" id="listPrev" aria-label="上个月">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m14 6-6 6 6 6"/></svg>
+      </button>
+      <div class="monthbar-main">
+        <strong id="listMonth">2026 年 12 月</strong>
+        <span id="listSummary">支出 ¥0.00 · 收入 ¥0.00</span>
+      </div>
+      <button class="icon-btn" id="listNext" aria-label="下个月">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m10 6 6 6-6 6"/></svg>
+      </button>
+    </div>
+
+    <div class="filters">
+      <label class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="6.4"/><path d="m16 16 4.5 4.5"/></svg>
+        <input id="listSearch" type="search" placeholder="搜索备注 / 分类" aria-label="搜索备注或分类">
+      </label>
+      <select id="listCat" class="select" aria-label="按分类筛选"></select>
+    </div>
+
+    <div class="seg" id="listType" role="tablist" aria-label="收支类型">
+      <button type="button" data-type="all" class="active" role="tab">全部</button>
+      <button type="button" data-type="expense" role="tab">支出</button>
+      <button type="button" data-type="income" role="tab">收入</button>
+    </div>
+
+    <div id="listBody"></div>
+  </main>
+
+  <!-- ==================== 统计 ==================== -->
+  <main class="view" id="view-stats">
+    <div class="monthbar">
+      <button class="icon-btn" id="statsPrev" aria-label="上个月">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m14 6-6 6 6 6"/></svg>
+      </button>
+      <div class="monthbar-main">
+        <strong id="statsMonth">2026 年 12 月</strong>
+        <span id="statsCaption">收支一览</span>
+      </div>
+      <button class="icon-btn" id="statsNext" aria-label="下个月">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m10 6 6 6-6 6"/></svg>
+      </button>
+    </div>
+
+    <div id="statsBody"></div>
+
+    <section class="card qa" aria-labelledby="qaTitle">
+      <div class="card-head">
+        <h2 id="qaTitle">问问账本</h2>
+        <span class="tag">本地规则引擎</span>
+      </div>
+      <div class="qa-answer" id="qaAnswer" aria-live="polite">
+        <p>试试问我：<b>「这个月吃饭花了多少？」</b></p>
+      </div>
+      <form class="qa-form" id="qaForm">
+        <input id="qaInput" type="text" placeholder="这个月吃饭花了多少？" aria-label="向账本提问" maxlength="60">
+        <button type="submit" class="send sm" aria-label="提问">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 14-7-4.5 14L12 13z"/></svg>
+        </button>
+      </form>
+      <div class="chips" id="qaChips">
+        <button type="button" data-qa="这个月吃饭花了多少">这个月吃饭花了多少</button>
+        <button type="button" data-qa="我最大的一笔是什么">最大的一笔</button>
+        <button type="button" data-qa="上周一共花了多少">上周花了多少</button>
+        <button type="button" data-qa="还能花多少">还能花多少</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== 我的 ==================== -->
+  <main class="view" id="view-me">
+    <section class="card">
+      <div class="card-head">
+        <h2>本月预算</h2>
+        <span class="muted small" id="budgetHint">未设置</span>
+      </div>
+      <p class="muted small">设置后，首页会显示剩余额度；花超时提醒你。</p>
+      <div class="field-row">
+        <div class="field bare">
+          <span class="prefix">¥</span>
+          <input id="budgetInput" type="number" inputmode="decimal" min="0" step="50" placeholder="1500" aria-label="本月预算金额">
+        </div>
+        <button class="btn-primary" id="saveBudget">保存</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h2>数据</h2><span class="muted small" id="dataCount">0 笔记录</span></div>
+      <button class="row-btn" id="exportCsv">
+        <span class="row-ico">📄</span><span>导出 CSV</span><span class="row-sub">可用 Excel 打开</span>
+      </button>
+      <button class="row-btn" id="exportJson">
+        <span class="row-ico">🧾</span><span>导出备份 JSON</span><span class="row-sub">完整数据</span>
+      </button>
+      <button class="row-btn" id="importJson">
+        <span class="row-ico">📥</span><span>导入备份</span><span class="row-sub">合并，不覆盖</span>
+      </button>
+      <button class="row-btn" id="seedDemo">
+        <span class="row-ico">✨</span><span>载入示例账单</span><span class="row-sub">用于演示</span>
+      </button>
+      <button class="row-btn danger" id="clearAll">
+        <span class="row-ico">🗑️</span><span>清空全部记录</span><span class="row-sub">不可恢复</span>
+      </button>
+      <input type="file" id="importFile" accept="application/json,.json" hidden>
+    </section>
+
+    <section class="card about">
+      <div class="card-head"><h2>关于</h2><span class="tag">v1.0</span></div>
+      <p>一个离线的小账本。<b>不注册、不联网、不上传</b>，所有记录只保存在这个浏览器的 localStorage 里；清除浏览器数据会一起清掉，重要账单记得导出 JSON 备份。</p>
+      <p class="muted small" id="storageNote"></p>
+      <p class="muted small">快捷键：<kbd>Enter</kbd> 记账 · <kbd>Esc</kbd> 关闭弹窗</p>
+    </section>
+  </main>
+
+  <nav class="tabbar" aria-label="主导航">
+    <button class="tab is-active" data-tab="home" type="button" aria-label="首页">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.4 12 4l8 6.4V20a1 1 0 0 1-1 1h-4.6v-5.6h-4.8V21H5a1 1 0 0 1-1-1z"/></svg>
+      <span>记一笔</span>
+    </button>
+    <button class="tab" data-tab="list" type="button" aria-label="明细">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/><circle cx="19" cy="17" r="1.6" fill="currentColor" stroke="none"/></svg>
+      <span>明细</span>
+    </button>
+    <button class="tab" data-tab="stats" type="button" aria-label="统计">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+      <span>统计</span>
+    </button>
+    <button class="tab" data-tab="me" type="button" aria-label="我的">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c1.3-3.7 4-5.3 7-5.3s5.7 1.6 7 5.3"/></svg>
+      <span>我的</span>
+    </button>
+  </nav>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="modal" id="modal" aria-hidden="true"></div>
+
+<noscript><p style="padding:24px;color:#fff">这个工具需要开启 JavaScript 才能使用。</p></noscript>
+
+<script src="core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
